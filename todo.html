@@ -1,100 +1,360 @@
-<head>
-    <title>Document</title>
-    <!-- <style>
-        #taskTable{
-            border: 2px solid black;
 
-        }
-    </style> -->
-    <script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c0:#ffffff;--c1:#f7f6f5;--c2:#edecea;--c3:#d4d2ce;--c4:#a8a5a0;
+  --c5:#706d69;--c6:#48453f;--c7:#2e2b26;--c8:#1a1815;--c9:#0d0c0a
+}
+body{font-family:'DM Sans',sans-serif;background:var(--c1);color:var(--c8);overflow-x:hidden}
+.shell{max-width:860px;margin:0 auto;padding:0 1.25rem 5rem}
 
+.hero{padding:2.5rem 0 1.5rem;overflow:hidden;position:relative}
+.hero-title{font-size:2.4rem;font-weight:300;font-style:italic;line-height:1.1;opacity:0;transform:translateY(32px);animation:slideUp .6s .1s cubic-bezier(.16,1,.3,1) forwards}
+.hero-title strong{font-weight:500;font-style:normal}
+.hero-sub{font-size:13px;color:var(--c5);margin-top:.4rem;opacity:0;transform:translateY(20px);animation:slideUp .5s .3s cubic-bezier(.16,1,.3,1) forwards}
+.hero-rule{width:0;height:1.5px;background:var(--c8);margin:.9rem 0;animation:growLine .5s .45s ease forwards}
 
-        function gettasks() {
-            fetch("http://localhost:3000/todos", {
-                method: "GET"
-            }).then((resp) => {
-                resp.json().then((data) => {
-                    let lastDiv = document.getElementById("mainArea");
-                    let t = document.createElement("table");
-                    t.setAttribute("border", "2px solid black");
-                    t.setAttribute("id", "taskTable");
-                    t.innerHTML = `<tr>
-                        <th>Id</th>
-                        <th>Task</th>
-                        <th>Completed</th>
-                        <th>Description</th>
-                        </tr>`;
-                    lastDiv.appendChild(t);
-                    let tr = document.createElement("tr");
-                    let arr = data;
-                    for (let i = 0; i < arr.length; i++) {
-                        let tr = document.createElement("tr");
-                        tr.innerHTML = `
-                            <td>${arr[i].id}</td>
-                            <td>${arr[i].task}</td>
-                            <td>${arr[i].completed}</td>
-                            <td>${arr[i].description}</td><button type="button" onclick="deleteTask(${arr[i].id})">Delete</button>`
-                            ;
-                        t.appendChild(tr);
-                    }
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1.25rem 0 1.5rem;opacity:0;transform:translateY(24px);animation:slideUp .5s .5s cubic-bezier(.16,1,.3,1) forwards}
+.stat{background:var(--c0);border:0.5px solid var(--c3);border-radius:14px;padding:1rem;text-align:center;transition:transform .2s,border-color .2s}
+.stat:hover{transform:translateY(-3px);border-color:var(--c6)}
+.stat-n{font-size:2rem;font-weight:500;color:var(--c8);line-height:1;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.stat-n.pop{transform:scale(1.4)}
+.stat-l{font-size:11px;color:var(--c4);letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem}
 
-                });
-            });
-        }
-        gettasks();
-        function deleteTask(id){
-            fetch("http://localhost:3000/todos/"+id,{
-                method:"DELETE"
-                
-            }).then(()=>{
-                console.log("Delete done")
-            })
-        }
+.panel{background:var(--c0);border-radius:20px;border:0.5px solid var(--c3);padding:1.5rem;margin-bottom:1.25rem;opacity:0;transform:translateY(30px)}
+.panel.visible{animation:slideUp .55s cubic-bezier(.16,1,.3,1) forwards}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem}
+.panel-dot{width:7px;height:7px;border-radius:50%;background:var(--c8)}
+.panel-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c5);font-weight:500}
+.panel-line{flex:1;height:0.5px;background:var(--c3)}
 
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--c5);font-weight:500}
+.field input{
+  background:var(--c1);border:0.5px solid var(--c3);border-radius:10px;
+  padding:.65rem .9rem;font-size:14px;color:var(--c8);font-family:inherit;outline:none;
+  transition:border-color .15s,box-shadow .15s,transform .15s
+}
+.field input:focus{border-color:var(--c7);box-shadow:0 0 0 3px rgba(26,24,21,.08);transform:translateY(-1px)}
+.field input::placeholder{color:var(--c3)}
 
+.status-group{display:flex;gap:6px}
+.sbtn{flex:1;border:0.5px solid var(--c3);background:var(--c1);border-radius:9px;padding:.55rem;font-size:12px;font-weight:500;cursor:pointer;color:var(--c5);transition:all .18s cubic-bezier(.34,1.56,.64,1);text-align:center;font-family:inherit}
+.sbtn:hover{transform:scale(1.04)}
+.sbtn.on{background:var(--c8);border-color:var(--c8);color:var(--c0);transform:scale(1.04)}
 
-        function onPress() {
-            fetch("http://localhost:3000/todos", {
-                method: "POST",
-                body: JSON.stringify({
-                    task: document.getElementById('task').value,
-                    completed: document.getElementById('completed').value,
-                    description: document.getElementById('description').value
-                }),
-                headers: {
-                    "Content-Type": "application/json"
-                }
-            }).then((resp) => {
-                resp.json().then((data) => {
-                    console.log(data);
-                    
-                    let tr = document.createElement("tr");
-                    tr.innerHTML = `<td>${data.id}</td>
-                            <td>${data.task}</td>
-                            <td>${data.completed}</td>
-                            <td>${data.description}</td><button type="button" onclick="deleteTask(${data.id})">Delete</button>`;
-                    document.getElementById("taskTable").appendChild(tr);
-                });
-            });
-        }
+.add-btn{
+  width:100%;margin-top:1rem;padding:.8rem;border-radius:12px;
+  background:var(--c8);color:var(--c0);border:none;font-size:14px;font-weight:500;
+  font-family:inherit;cursor:pointer;letter-spacing:.04em;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:background .15s,transform .18s cubic-bezier(.34,1.56,.64,1)
+}
+.add-btn:hover{background:var(--c9);transform:scale(1.015)}
+.add-btn:active{transform:scale(.975)}
+.add-btn.loading{pointer-events:none;opacity:.7}
+.plus-ring{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.add-btn:hover .plus-ring{transform:rotate(90deg)}
 
-    </script>
-</head>
+.list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.ftabs{display:flex;gap:2px;background:var(--c2);border-radius:9px;padding:3px;position:relative}
+.ftab{padding:.28rem .75rem;border-radius:6px;font-size:12px;font-weight:500;color:var(--c5);cursor:pointer;transition:color .15s;border:none;background:none;font-family:inherit;position:relative;z-index:1}
+.ftab.on{color:var(--c8)}
+.tab-slider{position:absolute;top:3px;bottom:3px;background:var(--c0);border-radius:6px;transition:left .22s cubic-bezier(.34,1.3,.64,1),width .22s cubic-bezier(.34,1.3,.64,1);z-index:0}
 
-<body>
-    <label for="task">Enter the task</label>
-    <input type="text" id="task">
-    <br><br>
-    <label for="completed">Completed</label>
-    <input type="text" id="completed" placeholder="Yes/No">
-    <br><br>
-    <label for="description">Description</label>
-    <input type="text" id="description">
-    <br><br>
-    <button id="setTask" onclick="onPress()">Set a task</button>
-    <div id="mainArea"></div>
-    
+.task-list{display:flex;flex-direction:column;gap:6px;min-height:4px}
 
+.task-card{
+  border:0.5px solid var(--c2);border-radius:12px;padding:.85rem 1rem;
+  display:flex;align-items:center;gap:12px;background:var(--c1);
+  animation:dropIn .45s cubic-bezier(.16,1,.3,1) forwards;
+  transform-origin:top center;transition:border-color .15s,background .12s,transform .18s cubic-bezier(.34,1.56,.64,1)
+}
+.task-card:hover{border-color:var(--c4);background:var(--c0);transform:translateX(4px)}
+.task-card.done{opacity:.5}
+.task-card.done .tname{text-decoration:line-through;color:var(--c5)}
+.task-card.removing{animation:slideOut .35s cubic-bezier(.4,0,1,1) forwards}
 
+.check{width:22px;height:22px;border-radius:6px;border:0.5px solid var(--c3);background:var(--c0);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .25s cubic-bezier(.34,1.56,.64,1);cursor:pointer}
+.check:hover{transform:scale(1.15);border-color:var(--c6)}
+.check.filled{background:var(--c8);border-color:var(--c8);transform:scale(1)}
+.check svg{opacity:0;transition:opacity .15s,transform .2s cubic-bezier(.34,1.56,.64,1);transform:scale(0)}
+.check.filled svg{opacity:1;transform:scale(1)}
 
-</body>
+.tbody{flex:1;min-width:0}
+.tname{font-size:14px;font-weight:500;color:var(--c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
+.tdesc{font-size:12px;color:var(--c5);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tid{font-size:10px;color:var(--c3);margin-top:3px;letter-spacing:.05em}
+
+.dbtn{width:28px;height:28px;border-radius:7px;border:0.5px solid var(--c2);background:none;color:var(--c4);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s cubic-bezier(.34,1.56,.64,1);font-family:inherit}
+.dbtn:hover{background:var(--c8);border-color:var(--c8);color:var(--c0);transform:rotate(90deg) scale(1.15)}
+
+.empty{text-align:center;padding:2.5rem 1rem;animation:fadeIn .4s ease}
+.empty-ring{width:52px;height:52px;border-radius:50%;border:0.5px solid var(--c3);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;animation:spin 8s linear infinite}
+.empty-t{font-size:14px;font-weight:500;color:var(--c6)}
+.empty-s{font-size:12px;color:var(--c4);margin-top:.25rem}
+
+.loader{display:none;justify-content:center;padding:2rem;gap:6px}
+.loader.show{display:flex}
+.loader span{width:5px;height:5px;border-radius:50%;background:var(--c4);animation:bounce .65s ease-in-out infinite}
+.loader span:nth-child(2){animation-delay:.11s}
+.loader span:nth-child(3){animation-delay:.22s}
+
+.toast{
+  position:absolute;bottom:-60px;left:50%;transform:translateX(-50%);
+  background:var(--c8);color:var(--c0);padding:.5rem 1.2rem;border-radius:40px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  transition:bottom .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;z-index:10
+}
+.toast.show{bottom:1.5rem;opacity:1}
+.toast-wrap{position:relative;height:0}
+
+@keyframes slideUp{to{opacity:1;transform:translateY(0)}}
+@keyframes growLine{to{width:40px}}
+@keyframes dropIn{
+  0%{opacity:0;transform:translateY(-18px) scaleY(.85)}
+  60%{transform:translateY(4px) scaleY(1.02)}
+  100%{opacity:1;transform:translateY(0) scaleY(1)}
+}
+@keyframes slideOut{
+  0%{opacity:1;transform:translateX(0) scaleX(1);max-height:60px;margin-bottom:6px}
+  40%{transform:translateX(18px) scaleX(.97)}
+  100%{opacity:0;transform:translateX(60px) scaleX(.85);max-height:0;margin-bottom:0;padding:0}
+}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes checkPop{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+</style>
+
+<div class="shell">
+  <div class="hero">
+    <div class="hero-title"><strong>Focus.</strong><br>Without the noise.</div>
+    <div class="hero-rule"></div>
+    <div class="hero-sub">Charcoal-clear, distraction-free</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">Total</div></div>
+    <div class="stat"><div class="stat-n" id="s-done">0</div><div class="stat-l">Done</div></div>
+    <div class="stat"><div class="stat-n" id="s-pending">0</div><div class="stat-l">Pending</div></div>
+  </div>
+
+  <div class="panel" id="form-panel">
+    <div class="panel-head"><div class="panel-dot"></div><span class="panel-label">New task</span><div class="panel-line"></div></div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <label>Task name</label>
+        <input type="text" id="task" placeholder="What needs to be done?" onkeydown="if(event.key==='Enter')onPress()">
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <div class="status-group">
+          <button class="sbtn on" id="btn-no" onclick="setStatus('no')">Pending</button>
+          <button class="sbtn" id="btn-yes" onclick="setStatus('yes')">Done</button>
+        </div>
+        <input type="hidden" id="completed" value="No">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <input type="text" id="description" placeholder="Optional note..." onkeydown="if(event.key==='Enter')onPress()">
+      </div>
+    </div>
+    <button class="add-btn" id="addBtn" onclick="onPress()">
+      <div class="plus-ring">+</div>
+      Add task
+    </button>
+  </div>
+
+  <div class="panel" id="list-panel">
+    <div class="list-head">
+      <div class="panel-head" style="margin:0"><div class="panel-dot"></div><span class="panel-label">Tasks</span></div>
+      <div class="ftabs" id="ftabs">
+        <div class="tab-slider" id="tabSlider"></div>
+        <button class="ftab on" onclick="setFilter('all',this)">All</button>
+        <button class="ftab" onclick="setFilter('pending',this)">Pending</button>
+        <button class="ftab" onclick="setFilter('done',this)">Done</button>
+      </div>
+    </div>
+    <div class="loader" id="loader"><span></span><span></span><span></span></div>
+    <div class="task-list" id="taskList"></div>
+    <div class="empty" id="emptyState" style="display:none">
+      <div class="empty-ring">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2" style="color:var(--c4)"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9z"/></svg>
+      </div>
+      <div class="empty-t">Nothing here</div>
+      <div class="empty-s">Add a task above to get started</div>
+    </div>
+  </div>
+  <div class="toast-wrap"><div class="toast" id="toast"></div></div>
+</div>
+
+<script>
+let tasks=[];
+let filter='all';
+
+function initPanels(){
+  const panels=document.querySelectorAll('.panel');
+  panels.forEach((p,i)=>{
+    setTimeout(()=>{p.classList.add('visible')},600+i*120);
+  });
+  posTabSlider();
+}
+
+function posTabSlider(){
+  const active=document.querySelector('.ftab.on');
+  const slider=document.getElementById('tabSlider');
+  if(!active||!slider)return;
+  slider.style.left=active.offsetLeft+'px';
+  slider.style.width=active.offsetWidth+'px';
+}
+
+function setStatus(v){
+  document.getElementById('completed').value=v==='yes'?'Yes':'No';
+  document.getElementById('btn-yes').className='sbtn'+(v==='yes'?' on':'');
+  document.getElementById('btn-no').className='sbtn'+(v==='no'?' on':'');
+}
+
+function setFilter(f,el){
+  filter=f;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  posTabSlider();
+  renderTasks();
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function isDone(t){return t.completed==='Yes'||t.completed==='yes'||t.completed===true}
+
+function animateStat(id,val){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.textContent=val;
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+  setTimeout(()=>el.classList.remove('pop'),350);
+}
+
+function updateStats(){
+  const done=tasks.filter(isDone).length;
+  animateStat('s-total',tasks.length);
+  animateStat('s-done',done);
+  animateStat('s-pending',tasks.length-done);
+}
+
+function renderTasks(){
+  const list=document.getElementById('taskList');
+  const empty=document.getElementById('emptyState');
+  let filtered=tasks;
+  if(filter==='done') filtered=tasks.filter(isDone);
+  if(filter==='pending') filtered=tasks.filter(t=>!isDone(t));
+  list.innerHTML='';
+  if(!filtered.length){empty.style.display='block';return}
+  empty.style.display='none';
+  filtered.forEach((task,i)=>{
+    const done=isDone(task);
+    const card=document.createElement('div');
+    card.className='task-card'+(done?' done':'');
+    card.style.animationDelay=(i*55)+'ms';
+    card.dataset.id=task.id;
+    card.innerHTML=`
+      <div class="check${done?' filled':''}" onclick="toggleDone(${task.id},this)" title="Toggle done">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4.5L4 7.5L10 1.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="tbody">
+        <div class="tname">${task.task||'Untitled'}</div>
+        ${task.description?`<div class="tdesc">${task.description}</div>`:''}
+        <div class="tid">#${task.id}</div>
+      </div>
+      <button class="dbtn" onclick="deleteTask(${task.id})" title="Delete">✕</button>`;
+    list.appendChild(card);
+  });
+}
+
+function toggleDone(id,checkEl){
+  const task=tasks.find(t=>t.id===id);
+  if(!task)return;
+  task.completed=isDone(task)?'No':'Yes';
+  checkEl.classList.toggle('filled');
+  checkEl.style.animation='checkPop .3s ease';
+  setTimeout(()=>checkEl.style.animation='',300);
+  const card=checkEl.closest('.task-card');
+  if(card) card.classList.toggle('done',isDone(task));
+  updateStats();
+}
+
+function gettasks(){
+  document.getElementById('loader').classList.add('show');
+  fetch("http://localhost:3000/todos",{method:"GET"})
+    .then(r=>r.json())
+    .then(data=>{tasks=data;renderTasks();updateStats();document.getElementById('loader').classList.remove('show')})
+    .catch(()=>{
+      document.getElementById('loader').classList.remove('show');
+      tasks=[
+        {id:1,task:"Design the interface",completed:"Yes",description:"Charcoal, animated, award-winning"},
+        {id:2,task:"Wire up the API endpoints",completed:"No",description:"POST, GET, DELETE"},
+        {id:3,task:"Write unit tests",completed:"No",description:""}
+      ];
+      renderTasks();updateStats();
+    });
+}
+
+function deleteTask(id){
+  const card=document.querySelector(`[data-id="${id}"]`);
+  if(card){
+    card.classList.add('removing');
+    setTimeout(()=>{
+      tasks=tasks.filter(t=>t.id!==id);
+      renderTasks();updateStats();
+      toast("Task removed");
+    },320);
+  }
+  fetch("http://localhost:3000/todos/"+id,{method:"DELETE"}).catch(()=>{});
+}
+
+function onPress(){
+  const taskVal=document.getElementById('task').value.trim();
+  if(!taskVal){
+    const inp=document.getElementById('task');
+    inp.style.borderColor='var(--c7)';
+    inp.style.animation='none';
+    inp.style.transform='translateX(-6px)';
+    setTimeout(()=>{inp.style.transform='translateX(0)';},80);
+    setTimeout(()=>{inp.style.transform='translateX(5px)';},160);
+    setTimeout(()=>{inp.style.transform='translateX(0)';inp.style.borderColor='';},240);
+    return;
+  }
+  const btn=document.getElementById('addBtn');
+  btn.classList.add('loading');
+  btn.innerHTML='<div class="plus-ring" style="animation:spin 1s linear infinite">+</div> Adding...';
+  const payload={task:taskVal,completed:document.getElementById('completed').value,description:document.getElementById('description').value};
+  fetch("http://localhost:3000/todos",{method:"POST",body:JSON.stringify(payload),headers:{"Content-Type":"application/json"}})
+    .then(r=>r.json())
+    .then(data=>{tasks.push(data);finish();})
+    .catch(()=>{tasks.push({id:Date.now(),...payload});finish();});
+}
+
+function finish(){
+  renderTasks();updateStats();
+  document.getElementById('task').value='';
+  document.getElementById('description').value='';
+  setStatus('no');
+  const btn=document.getElementById('addBtn');
+  btn.classList.remove('loading');
+  btn.innerHTML='<div class="plus-ring">+</div> Add task';
+  toast("Task added");
+}
+
+initPanels();
+gettasks();
+</script>
